@@ -142,7 +142,7 @@
     const manOn = p > COME && p < SHUT, pmOn = p >= SHUT; show('hole', manOn); show('man', manOn); show('pm', pmOn);
     if (manOn) {
       const come = 1 - (1 - seg(p, COME, .902)) ** 2, snap = seg(p, .900, SHUT) ** 2, ang = mix(26, 58, ez(seg(p, COME, .872))) * (1 - snap), a = ang * Math.PI / 180, M = `translate(${r1(mix(vw + 170 * MK, MX, come))},${r1(MY - hump(come) * 10 * u)}) scale(${r3(MK)})`, tx = 150 - 292 * Math.cos(a), ty = CUT - 292 * Math.sin(a);
-      A(el('hole'), { transform: M }); A(el('man'), { transform: M }); A(el('lid'), { transform: `rotate(${r1(ang)} 150 ${CUT})` }); A(el('dark'), { d: `M-142 -22V${CUT}Q${r1((tx - 142) / 2 + 70)} ${r1((ty + CUT) / 2)} ${r1(tx)} ${r1(ty)}L150 ${CUT}V-22Z` });
+      A(el('hole'), { transform: M }); A(el('man'), { transform: M }); A(el('lid'), { transform: `rotate(${r1(ang)} 150 ${CUT})` }); A(el('dark'), { d: `M-142 -78V${CUT}Q${r1((tx - 142) / 2 + 70)} ${r1((ty + CUT) / 2)} ${r1(tx)} ${r1(ty)}L150 ${CUT}V-78Z` });
       const pull = ez(seg(p, .872, SHUT)); A(el('set'), { transform: `translate(${r1(GX + pull * 26 * MK)},${r1(floor)}) scale(${r3(1 - pull * .12)},${r3((1 + hump(seg(p, .872, .905)) * .04) * (1 - snap * .55))}) translate(${r1(-GX)},${r1(-floor)})` });
     } else el('set').removeAttribute('transform');
     if (pmOn) {
