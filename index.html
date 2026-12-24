@@ -44,14 +44,14 @@
       </div>
     </div>
     <form class="part" id="form" novalidate hidden>
-      <button class="back" type="button" id="back">‹ Change bags</button><h2 id="form-h" tabindex="-1">Where to?</h2>
+      <div class="form-top"><button class="back" type="button" id="back">‹ Change bags</button><button class="btn small" type="button" id="sample" hidden>Place a sample order</button></div><h2 id="form-h" tabindex="-1">Where to?</h2>
       <div><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required><p class="err" id="name-e"></p></div>
       <div><label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="03XX XXXXXXX" required><p class="err" id="phone-e"></p></div>
       <div class="wide"><label for="address">Full address</label><textarea id="address" name="address" rows="2" autocomplete="street-address" required></textarea><p class="err" id="address-e"></p></div>
       <div><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" required><p class="err" id="city-e"></p></div>
       <div><label for="note">Note (optional)</label><input id="note" name="note"></div>
       <dl class="wide" id="sum"></dl>
-      <button class="btn wide" type="submit" id="send">Place order</button><button class="btn line wide" type="button" id="sample" hidden>Place a sample order</button><p class="status wide" id="status" role="status"></p>
+      <button class="btn wide" type="submit" id="send">Place order</button><p class="status wide" id="status" role="status"></p>
     </form>
     <div class="part" id="done" hidden><h2 id="done-h" tabindex="-1" lang="ur-Latn">Sab kha gaya.</h2><p class="big" id="done-t"></p><dl id="done-sum"></dl><p class="note" id="done-n" hidden>This was a sample order. Nothing was sent.</p><button class="btn" type="button" id="more">Order more</button></div>
     </div>
