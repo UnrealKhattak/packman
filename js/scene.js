@@ -147,7 +147,7 @@
     } else el('set').removeAttribute('transform');
     if (pmOn) {
       const hit = hump(seg(p, SHUT, SHUT + .014)), up = ez(seg(p, SHUT + .004, SHUT + .034)), gulp = seg(p, SHUT + .026, SHUT + .060), wob = Math.sin(gulp * Math.PI * 2) * .05 * (1 - gulp * .4), fill = ez(seg(p, SHUT, SHUT + .014)), puff = fill * (1 - ez(gulp)), e = ez(seg(p, GROW, GROW + .068));
-      const o = { puff: r3(puff), lid: r3(mix(.1, mix(.46, .62, puff), fill)), look: r3(mix(-.92, 0, fill)), lookY: r3(mix(.35, .4 * puff, fill)), smile: r3(fill * mix(1, .55, puff)), slide: r3(1 - ez(seg(p, SHUT + .044, SHUT + .068))), wide: r3(1 - fill) }, key = JSON.stringify(o); if (key !== lastPm) { lastPm = key; el('pm').innerHTML = P.draw(o); }
+      const o = { puff: r3(puff), lid: r3(mix(.1, mix(.46, .62, puff), fill)), look: r3(mix(-.92, 0, fill)), lookY: r3(mix(.35, .4 * puff, fill)), smile: r3(fill * mix(1, .55, puff)), slide: r3(1 - ez(seg(p, SHUT + .044, SHUT + .068))), wide: r3(1 - fill), gape: r3(15 * (1 - seg(p, SHUT + .060, SHUT + .068))) }, key = JSON.stringify(o); if (key !== lastPm) { lastPm = key; el('pm').innerHTML = P.draw(o); }
       // he grows towards his forehead, the one part with nothing drawn on it, so the page ends up plain
       const KF = vh / 40, fx = tall ? 84 : 98 - vw / 2 / KF, fy = -253, sy = 1 - hit * .08 + wob, line = Math.min(vh - 70, Math.max(84 + 166 * MK, vh * .55)), px = mix(MX, vw / 2, up), py = mix(MY, line - CUT * MK, up) - hump(up) * 20 * u, s = MK * (KF / MK) ** e;
       A(el('pm'), { transform: `translate(${r1(mix(px + fx * MK, vw / 2, e) - fx * s)},${r1(mix(py + fy * MK, vh / 2, e) - fy * s)}) scale(${r3(s * (2 - sy))},${r3(s * sy)})` });

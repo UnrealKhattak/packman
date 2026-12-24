@@ -53,7 +53,7 @@
       open(`https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t)}`, '_blank', 'noopener'); said = 'WhatsApp is opening with your order. Press send there to place it.';
     } else said = 'Online ordering isn’t switched on yet, so this order was not sent.';
     // Packman eats what was ordered, then the panel says what happened
-    busy('Packing…'); cheer('Mera!'); scrollTo({ top: $('top').offsetTop + packScene.travel, behavior: calm }); await pile.chomp(); pile.hungry(false); busy(); form.reset(); $('done-t').textContent = said; $('done-n').hidden = !demo; $('done-sum').replaceChildren(...[...$('sum').children].map(e => e.cloneNode(true))); part('done', 'done-h'); cheer('Burp.', true); hum('burp'); setTimeout(() => hum('done'), 1250);
+    busy('Packing…'); cheer('Mera!'); scrollTo({ top: $('top').offsetTop + packScene.travel, behavior: calm }); await pile.chomp(); pile.hungry(false); busy(); form.reset(); $('done-t').textContent = said; $('done-n').hidden = !demo; $('done-sum').replaceChildren(...[...$('sum').children].map(e => e.cloneNode(true))); part('done', 'done-h'); setTimeout(() => hum('done'), 260);
   };
   $('more').onclick = () => { hum('order'); Object.assign(n, SET); tally(); bubble.classList.remove('pop'); pile.reset({ ...n }); part('pick'); buy.focus({ preventScroll: true }); };
 

@@ -44,7 +44,7 @@
     fall: () => play('flick2', .16, { rate: any(.95, 1.15) }), land: (k, i) => k === 'p' ? play('cup', .6) : play('slap' + i % 3, { m: .36, l: .44, x: .56 }[k], { rate: { m: 1.14, l: 1.02, x: .88 }[k] * any(.96, 1.04) }), out: () => play('flick', .5, { rate: any(1, 1.12) }),
     // he eats the order
     open: () => play('unzip', .5, { pan: .3 }), step: () => play('thump', .36, { rate: any(1.05, 1.2), pan: .3 }), slurp: i => play('slurp', .5, { rate: any(.95, 1.05) + i * .02, pan: .15 }), tuck: i => play('puff' + i % 4, .16, { rate: 1.15, pan: .2 }),
-    bite: () => play('chomp', 1), seal: () => play('zipQuick', .45), chew: i => play('crunch' + i % 3, .75, { rate: any(.95, 1.05) }), jump: () => play('hop', .5), thump: () => play('drop', .5, { rate: .9 }), burp: () => play('burp', .62), done: () => play('latch', .38)
+    bite: () => play('chomp', 1), seal: () => play('zipQuick', .45), chew: i => play('crunch' + i % 3, .75, { rate: any(.95, 1.05) }), jump: () => play('hop', .5), thump: () => play('drop', .5, { rate: .9 }), done: () => play('latch', .38)
   };
 
   // ---------- movements ----------

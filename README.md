@@ -28,7 +28,6 @@ Sounds: real recordings by Freesound users, from the FSD50K collection, cut and 
 - [Thump; close.wav](https://freesound.org/s/389665/) by TylerAM, CC0
 - [thump- cloth](https://freesound.org/s/389999/) by morganveilleux, CC0
 - [Zipper, Big long.wav](https://freesound.org/s/392065/) by Alexbuk, CC0
-- [Burp 4](https://freesound.org/s/399766/) by tehteho, CC0
 - [found matress hit.wav](https://freesound.org/s/405705/) by apinasaundi, CC0
 - [clean wet gulps.wav](https://freesound.org/s/418853/) by Wizage, CC0
 - [Plastic Trash Can](https://freesound.org/s/427390/) by zembacraftworks, CC0
