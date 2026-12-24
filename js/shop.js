@@ -11,8 +11,9 @@
   if (pile.flat) $('flat').innerHTML = [[1, 108, ['BRgw', 'wrbY', 'gybr']], [.8, 96, ['gwYrb', 'bRwg']], [.8, 96, ['Brwy', 'wgbR']], [.7, 90, ['yRgw', 'wbrY']], [.7, 90, ['bwGr', 'yRbw']]].map(([f, h, q], i, a) => at(300, 562 - a.slice(0, i).reduce((s, b) => s + b[1] - 5, 0), 1, Q.packed(440 * f, h, q))).join('') + at(645, 540, 1.12, Q.pump({ solid: 1 }));
   // Packman's speech bubble hangs next to his head
   const bubble = $('bubble'); let bubbleT = 0; pile.onframe = ([x, y], mode) => { const w = bubble.offsetWidth; bubble.classList.toggle('under', mode === 'full'); bubble.style.translate = mode === 'full' ? `${r1((box.clientWidth - w) / 2)}px ${r1(Math.max(10, y - 96))}px` : `${r1(cl(x - w - 6, 10, box.clientWidth - w - 10))}px ${r1(Math.max(12, y - 4))}px`; };
-  function cheer(t, keep) { clearTimeout(bubbleT); bubble.textContent = t; bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop'); if (!keep) bubbleT = setTimeout(() => bubble.classList.remove('pop'), 2400); }
+  function cheer(t, keep) { clearTimeout(bubbleT); bubble.textContent = t; bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop'); if (window.packSound) packSound.voice(t); if (!keep) bubbleT = setTimeout(() => bubble.classList.remove('pop'), 2400); }
 
+  const hum = (...a) => { if (window.packSound) packSound.cue(...a); };
   // ---------- the side panel ----------
   const SET = { m: 2, l: 2, x: 1, p: 1 }, MAX = { m: 9, l: 9, x: 9, p: 2 }, NAME = { m: ['medium', 'medium'], l: ['large', 'large'], x: ['extra large', 'extra large'], p: ['hand pump', 'hand pumps'] }, KEY = { m: 'medium', l: 'large', x: 'extraLarge', p: 'pump' }, rows = [...document.querySelectorAll('.rows li')], n = { ...SET };
   // the set price when it is exactly the set (or several of them), otherwise the single prices, otherwise nothing
@@ -28,7 +29,7 @@
   rows.forEach(e => { const k = e.dataset.k; e.querySelectorAll('button').forEach(b => { b.onclick = () => { const by = +b.dataset.by; change({ [k]: cl(n[k] + by, 0, MAX[k]) }); if (b.disabled) e.querySelector(`button[data-by="${-by}"]`).focus({ preventScroll: true }); cheer(n.m + n.l + n.x + n.p === 0 ? 'Bhookha hoon!' : by > 0 ? ['Aur!', 'Mazaydaar!', 'Aur lao!'][(n[k] + k.charCodeAt(0)) % 3] : 'Arey!'); }; }); e.onpointerenter = q => { if (q.pointerType === 'mouse') pile.hot(k); }; e.onpointerleave = () => pile.hot(''); });
   $('again').onclick = () => { change(SET); $('buy').focus({ preventScroll: true }); }; const buy = $('buy'); ['pointerenter', 'focus'].forEach(k => buy.addEventListener(k, () => pile.hungry(true))); ['pointerleave', 'blur'].forEach(k => buy.addEventListener(k, () => pile.hungry(false)));
   const calm = still.matches ? 'auto' : 'smooth', part = (id, focus) => { ['pick', 'form', 'done'].forEach(k => { $(k).hidden = k !== id; }); end.dataset.part = id; if (focus) $(focus).focus({ preventScroll: true }); const y = $('top').offsetTop + packScene.travel; if (Math.abs(scrollY - y) > 4) scrollTo({ top: y, behavior: calm }); };
-  buy.onclick = () => { trying(false); part('form', 'form-h'); cheer('Kahan bhejoon?'); }; $('back').onclick = () => { part('pick'); buy.focus({ preventScroll: true }); };
+  buy.onclick = () => { hum('order'); trying(false); part('form', 'form-h'); cheer('Kahan bhejoon?'); }; $('back').onclick = () => { hum('back'); part('pick'); buy.focus({ preventScroll: true }); };
 
   // ---------- the order ----------
   const form = $('form'), status = $('status'), phone = v => { let d = v.replace(/\D/g, ''); if (d.startsWith('0092')) d = d.slice(4); else if (d.startsWith('92') && d.length === 12) d = d.slice(2); if (d.length === 10 && d[0] === '3') d = '0' + d; return /^03\d{9}$/.test(d) ? d : ''; };
@@ -38,41 +39,43 @@
   const send = $('send'), sample = $('sample'), busy = t => { send.disabled = $('back').disabled = sample.disabled = !!t; send.textContent = t || 'Place order'; };
   // demo mode: one click fills the form with made-up details and plays the whole order through, without sending anything
   let trial = false; sample.hidden = !S.sample; sample.onclick = async () => {
-    if (sample.disabled) return; busy('Place order'); for (const [k, v] of [['name', 'Sample Customer'], ['phone', '0300 0000000'], ['address', 'House 12, Street 4, Model Town'], ['city', 'Lahore']]) { if (!$(k).value.trim() || !check(k)) { $(k).value = v; check(k); } if (!still.matches) await new Promise(r => setTimeout(r, 170)); }
+    if (sample.disabled) return; busy('Place order'); for (const [k, v] of [['name', 'Sample Customer'], ['phone', '0300 0000000'], ['address', 'House 12, Street 4, Model Town'], ['city', 'Lahore']]) { if (!$(k).value.trim() || !check(k)) { $(k).value = v; check(k); hum('type'); } if (!still.matches) await new Promise(r => setTimeout(r, 170)); }
     busy(); trial = true; form.requestSubmit(send);
   };
   form.onsubmit = async ev => {
-    ev.preventDefault(); const demo = trial || (S.sample && !S.orderEndpoint && !S.whatsapp); trial = false; status.textContent = ''; const bad = Object.keys(rules).filter(k => !check(k)); if (bad.length) return $(bad[0]).focus();
+    ev.preventDefault(); const demo = trial || (S.sample && !S.orderEndpoint && !S.whatsapp); trial = false; status.textContent = ''; const bad = Object.keys(rules).filter(k => !check(k)); if (bad.length) { hum('refuse'); return $(bad[0]).focus(); }
     const p = price(), o = { items: Object.fromEntries(Object.keys(n).map(k => [KEY[k], n[k]])), name: $('name').value.trim(), phone: phone($('phone').value), city: $('city').value.trim(), address: $('address').value.trim(), note: $('note').value.trim(), payment: 'Cash on delivery', total: p !== null && has(S.delivery) ? p + S.delivery : null }; let said;
     if (demo) said = 'Order placed. We’ll call you to confirm before it ships.';
     else if (S.orderEndpoint) {
       busy('Sending…'); pile.hungry(true);
       try { const r = await fetch(S.orderEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); if (!r.ok) throw 0; said = 'Order received. We’ll call you to confirm before it ships.'; }
-      catch { busy(); pile.hungry(false); status.textContent = 'That didn’t go through, so nothing was ordered. Check your connection and try again.'; return; }
+      catch { busy(); pile.hungry(false); hum('refuse'); status.textContent = 'That didn’t go through, so nothing was ordered. Check your connection and try again.'; return; }
     } else if (S.whatsapp) {
       const t = `New Packman order\n${list()}\nName: ${o.name}\nPhone: ${o.phone}\nCity: ${o.city}\nAddress: ${o.address}${o.note ? '\nNote: ' + o.note : ''}\nCash on delivery`;
       open(`https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t)}`, '_blank', 'noopener'); said = 'WhatsApp is opening with your order. Press send there to place it.';
     } else said = 'Online ordering isn’t switched on yet, so this order was not sent.';
     // Packman eats what was ordered, then the panel says what happened
-    busy('Packing…'); cheer('Mera!'); scrollTo({ top: $('top').offsetTop + packScene.travel, behavior: calm }); await pile.chomp(); pile.hungry(false); busy(); form.reset(); $('done-t').textContent = said; $('done-n').hidden = !demo; $('done-sum').replaceChildren(...[...$('sum').children].map(e => e.cloneNode(true))); part('done', 'done-h'); cheer('Burp.', true);
+    busy('Packing…'); cheer('Mera!'); scrollTo({ top: $('top').offsetTop + packScene.travel, behavior: calm }); await pile.chomp(); pile.hungry(false); busy(); form.reset(); $('done-t').textContent = said; $('done-n').hidden = !demo; $('done-sum').replaceChildren(...[...$('sum').children].map(e => e.cloneNode(true))); part('done', 'done-h'); cheer('Burp.', true); hum('burp'); setTimeout(() => hum('done'), 620);
   };
-  $('more').onclick = () => { Object.assign(n, SET); tally(); bubble.classList.remove('pop'); pile.reset({ ...n }); part('pick'); buy.focus({ preventScroll: true }); };
+  $('more').onclick = () => { hum('order'); Object.assign(n, SET); tally(); bubble.classList.remove('pop'); pile.reset({ ...n }); part('pick'); buy.focus({ preventScroll: true }); };
 
   // ---------- fold-outs: each closes with its own little zip ----------
   // an opened fold-out that ends below the screen is scrolled into view, its button never goes above the header
   const bring = f => { const r = f.getBoundingClientRect(), up = small.matches ? r.top - 92 : Math.min(r.top - 92, box.getBoundingClientRect().top - 84), d = up < -4 ? up : Math.min(r.bottom + 18 - innerHeight, r.top - 92); if (Math.abs(d) > 4) scrollBy({ top: d, behavior: still.matches ? 'auto' : 'smooth' }); };
   const folds = [...document.querySelectorAll('.fold')], open = (f, on) => { f.classList.toggle('unfold', on); f.querySelector('button').setAttribute('aria-expanded', on); };
-  folds.forEach(f => { f.querySelector('button').onclick = () => { const on = !f.classList.contains('unfold'); folds.forEach(o => open(o, o === f && on)); if (f.id === 'how') trying(on, true); else trying(false); if (on) setTimeout(() => bring(f), still.matches ? 0 : 420); }; });
+  folds.forEach(f => { f.querySelector('button').onclick = () => { const on = !f.classList.contains('unfold'); hum('fold', on); folds.forEach(o => open(o, o === f && on)); if (f.id === 'how') trying(on, true); else trying(false); if (on) setTimeout(() => bring(f), still.matches ? 0 : 420); }; });
 
   // ---------- try it: fill, zip and pump a bag ----------
   const tryBox = $('try'), art = $('try-art'), act = $('try-act'), steps = [...document.querySelectorAll('.steps li')], BW = 420, FULL = 330, FLAT = 112, X0 = 300, Y0 = 486;
   // piece, start x y tilt, place in the bag x y tilt, tone, slab x width row
   const IT = [['razai', [], 90, 120, -12, -92, 52, 3, 'r', -110, 200, 0], ['pillow', [], 560, 150, 10, 88, 52, -4, 'w', 104, 190, 0], ['hoodie', [], 210, 80, 8, -104, 142, -8, 'g', -140, 130, 1], ['jacket', [], 470, 70, -8, 92, 140, 8, 'y', 134, 140, 1], ['jeans', [], 335, 95, 12, -6, 140, 4, 'b', -2, 136, 1], ['kurta', [], 48, 200, -14, -84, 226, 10, 'w', -134, 120, 2], ['tee', [C.blue, 'var(--blue-d)'], 596, 270, 14, 14, 222, -8, 'r', -18, 104, 2], ['beanie', [], 575, 410, 10, 104, 226, 12, 'b', 82, 88, 2], ['sock', [C.yellow, '#fff', C.shade], 38, 380, -18, 150, 160, 24, 'y', 160, 62, 2]];
   const film = 'fill="#fff" stroke-linejoin="round"'; art.innerHTML = `<ellipse cx="${X0}" cy="${Y0 + 3}" rx="225" ry="11" fill="#000" opacity=".13"/><g transform="translate(${X0},${Y0})"><path id="t-back" ${film} fill-opacity=".6"/><path id="t-tb" fill="none" stroke="var(--blue-d)" stroke-width="13" stroke-linecap="round"/></g><g id="t-cl">${IT.map(([k, c]) => `<g><g>${W[k](...c)}</g><g></g></g>`).join('')}</g><g transform="translate(${X0},${Y0})"><path id="t-front" ${film} stroke="#fff" stroke-width="7"/><path id="t-cr" fill="#fff"/><g id="t-v">${Q.valve(30)}</g><path id="t-tf" fill="none" stroke="var(--blue-d)" stroke-width="13" stroke-linecap="round"/><path id="t-tt" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="6 8"/><g id="t-sl">${Q.slider(0, 0, .74)}</g><g id="t-p">${Q.pump({ id: 't-' })}</g></g><g id="t-air"></g>`;
+  let had = 0;
   const T = {}; art.querySelectorAll('[id^=t-]').forEach(e => T[e.id.slice(2)] = e); const items = [...T.cl.children], lay = (FLAT - 30) / 3; IT.forEach((q, i) => { items[i].children[1].innerHTML = Q.slab(q[10], lay + 5, ...Q.TONES[q[8]], q[0], i); });
   const smooth = p => { const n = p.length, k = .17; let d = `M${r1(p[0][0])} ${r1(p[0][1])}`; for (let i = 0; i < n; i++) { const a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n]; d += `C${r1(b[0] + (c[0] - a[0]) * k)} ${r1(b[1] + (c[1] - a[1]) * k)} ${r1(c[0] - (e[0] - b[0]) * k)} ${r1(c[1] - (e[1] - b[1]) * k)} ${r1(c[0])} ${r1(c[1])}`; } return d + 'Z'; };
   const v = { fill: 0, zip: 0, air: 1, up: 0, pump: 0, pull: 0 }, VX = 78; let step = 0, strokes = 0, acting = false;
   function draw() {
+    if (window.packSound) { packSound.flow('try', { zip: v.zip, up: v.up, air: v.air }); const k = IT.filter((_, i) => v.fill >= i * .07 + .36).length; if (k > had && acting) hum('puff', k); had = k; }
     const H = mix(FLAT, FULL, v.air), c = 1 - v.air, L = -BW / 2, sag = x => c * (Math.sin(x * 9.2) * 7 + 5) + v.pull * 16 * Math.exp(-(((x - .68) / .16) ** 2)) - v.fill * 5 * hump(x) * v.air, lip = x => x <= v.zip ? 0 : 25 * (1 - v.zip * .4) * hump((x - v.zip) / (1 - v.zip || 1)), top = (x, q) => [L + 6 + (BW - 12) * x, -H + sag(x) + q * lip(x)], SY = [.12, .34, .58, .8], IN = [30, 10, 28, 12], puff = [-6, -17, -19, -10];
     const side = (s, q) => SY.map((t, i) => [s * (BW / 2 - mix(puff[i] * mix(.4, 1, v.fill), IN[(i + (s > 0 ? 1 : 0)) % 4] * cl(H / FULL * 1.7, .5, 1), c)), -H * (1 - t)]), shape = q => smooth([...Array.from({ length: 11 }, (_, i) => top(i / 10, q)), ...side(1), [BW / 2 - 34, 0], [0, 0], [-BW / 2 + 34, 0], ...side(-1).reverse()]);
     A(T.back, 'd', shape(-1)); A(T.front, 'd', shape(1)); A(T.front, 'fill-opacity', r1(mix(.3, .04, c) * 100) / 100);
@@ -93,11 +96,11 @@
   const show = () => { act.textContent = step === 2 && strokes ? ['', 'Pump again', 'One more'][strokes] : LABEL[step]; steps.forEach((e, i) => { const b = e.querySelector('button'); i === step ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); e.classList.toggle('did', i < step); }); art.classList.toggle('can-zip', step === 1); };
   const START = [{ fill: 0, zip: 0, air: 1, up: 0, pump: 0, pull: 0 }, { fill: 1, zip: 0, air: 1, up: 0, pump: 0, pull: 0 }, { fill: 1, zip: 1, air: 1, up: 0, pump: 1, pull: 0 }, { fill: 1, zip: 1, air: 0, up: 0, pump: 0, pull: 0 }];
   const jump = async n => { if (acting) return; acting = true; step = n; strokes = 0; show(); await to(START[n], 420); acting = false; };
-  const shut = async () => { await to({ zip: 1 }, 700 * (1 - v.zip) + 80); step = 2; show(); await to({ pump: 1 }, 380); };
+  const shut = async () => { await to({ zip: 1 }, 700 * (1 - v.zip) + 80); step = 2; show(); await to({ pump: 1 }, 380); hum('cup'); };
   async function next() {
     if (acting) return; acting = true;
     if (step === 0) { await to({ fill: 1 }, 1250, t => t); step = 1; } else if (step === 1) await shut();
-    else if (step === 2) { const a = [.52, .2, 0][strokes]; await to({ up: 1, pull: 1, air: a }, 460, t => t * t * (1.7 - .7 * t)); await to({ up: 0, pull: 0 }, 260); strokes++; if (strokes > 2) { await to({ pump: 0 }, 360); step = 3; strokes = 0; cheer('Sab flat.'); } else cheer(['', 'Aur!', 'Aur!'][strokes]); }
+    else if (step === 2) { const a = [.52, .2, 0][strokes]; await to({ up: 1, pull: 1, air: a }, 460, t => t * t * (1.7 - .7 * t)); if (strokes === 2) hum('seals'); hum('huff'); await to({ up: 0, pull: 0 }, 260); strokes++; if (strokes > 2) { hum('away'); await to({ pump: 0 }, 360); step = 3; strokes = 0; cheer('Sab flat.'); } else cheer(['', 'Aur!', 'Aur!'][strokes]); }
     else { step = 0; strokes = 0; await to(START[0], 700); }
     acting = false; show();
   }

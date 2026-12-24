@@ -156,6 +156,7 @@
     const lift = hump(home); show('sh', p < .90); A(el('sh'), { cx: r1(bx), cy: r1(floor + mix(4, 3, home)), rx: r1(mix(BW * .56 * u * cam * seg(rise, .86, 1) * mix(1, .94, v), SW * .54 * SG, home) * (1 - lift * .15)), ry: r1(mix(16 * u, 12 * SG, home)) });
     const psh = seg(p, .755, .782); show('sh2', psh > 0 && p < .90); A(el('sh2'), { cx: r1(pumpX), cy: r1(floor + 3), rx: r1(92 * PK * psh), ry: r1(9 * PK) });
 
+    if (window.packSound) packSound.story(p, { zip: z, up: S.up, air: 1 - v });
     // ---- words
     // the headline goes the same way as the clothes
     const o = seg(p, .012, .085), o2 = o * o; hero.style.opacity = r3(1 - seg(o, .55, 1)); hero.style.visibility = o < 1 ? '' : 'hidden'; hero.style.transform = o ? `translate(${r1((bx - vw / 2) * o2)}px,${r1((Math.min(mouthY, vh) - vh / 2) * o2)}px) scale(${r3(1 - .88 * o2)})` : ''; cue.style.opacity = r3(1 - seg(p, .008, .03));
