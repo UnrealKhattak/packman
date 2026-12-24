@@ -6,6 +6,7 @@ Live demo: https://unrealkhattak.github.io/packman/
 
 - Prices, delivery, WhatsApp and where orders go: `js/config.js`
 - The prices in there now are placeholders made up for the demo.
+- With `orderEndpoint`, each order arrives as JSON with a `number`. If a customer tries again after a bad connection the same number is sent again, so ignore repeats.
 - The site is in demo mode (`sample: true`): sample orders send nothing. Before opening the shop, set it to `false` and delete the `robots` line in `index.html`.
 
 Fonts: Gabarito and Instrument Sans, SIL Open Font License (texts in `fonts/`).
