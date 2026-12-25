@@ -1,7 +1,7 @@
 /* The packing scene, short cut. render(p) draws the whole story for one scroll position, 0 to 1, so scrolling back rewinds it.
    The clothes stream off at once, the bag comes up through them .045 to .33 and swallows them as it enters .09 to .34, zip .42, pump lands .50, two strokes .52 to .72,
    the flat bag becomes the bottom of the pile and the pump hops down beside it .73, four more bags drop .83,
-   Packman comes in from the right .83, bites the lot .92, gulps, grows until his colour fills the screen 1.05, and that is the shop page 1.12
+   Packman comes in from the right .83, bites the lot .92, gulps, grows until his face is the whole screen 1.05. When the page comes to rest there the shop drawer rises 1.14
    Layout: the animation owns a stage of about two thirds of the screen (right on wide screens, below on phones); words keep the rest. */
 {
   const $ = i => document.getElementById(i), P = window.Packman, W = window.Wear, Q = window.Parts, C = P.C, stick = $('stick'), stage = $('stage'), story = $('top'), root = document.documentElement;
@@ -50,8 +50,8 @@
    <g id="sc-man"><g clip-path="url(#sc-lo)">${openMan}</g>${teeth}<g id="sc-lid"><g clip-path="url(#sc-hi)">${openMan}</g>${teeth}</g></g><g id="sc-pm"></g>`;
   const E = {}; stage.querySelectorAll('[id^=sc]').forEach(e => E[e.id.slice(2)] = e);
   const el = k => E['-' + k], A = (e, o) => { for (const k in o) e.setAttribute(k, o[k]); }, show = (k, v) => { el(k).style.display = v ? '' : 'none'; };
-  const cap = $('cap'), end = $('end'), hero = $('open'), cue = $('cue'), pop = (e, t, y = 46) => { e.style.opacity = r3(cl(t * 1.6)); e.style.transform = t >= 1 ? '' : `translateY(${r1((1 - out(t)) * y)}px)`; };
-  const pops = [$('gallery'), ...end.querySelectorAll('[data-pop]')]; let on = false, travel = 1, leaving = false, inBag = 0, vw = 0, vh = 0, tall = false, u = 1, lastCap = -2, lastPm = '';
+  const cap = $('cap'), end = $('fin'), hero = $('open'), cue = $('cue'), pop = (e, t, y = 46) => { e.style.opacity = r3(cl(t * 1.6)); e.style.transform = t >= 1 ? '' : `translateY(${r1((1 - out(t)) * y)}px)`; };
+  const pops = [...end.querySelectorAll('[data-pop]')]; let on = false, travel = 1, leaving = false, inBag = 0, vw = 0, vh = 0, tall = false, u = 1, lastCap = -2, lastPm = '';
   let ax = 0, aw = 0, ah = 0, floor = 0, BW = 440, BH = 520, FEED = .8, GS = 1.1, SH = 92, STEP = 86, SW = 560, SG = 1, PK = 1, pileX = 0, pumpX = 0, full = '', MK = 1, MX = 0, MY = 0, GX = 0;
   const captions = [[.10, .418, 'Feed.', 'Everything goes in the bag.'], [.425, .738, 'Zip. Pump.', 'The air goes. The clothes stay.', 'Illustration. How flat it goes depends on what you pack.']];
   // from, to, old ground, new ground, wash height, old stage disc, new stage disc
@@ -162,12 +162,12 @@
     const o = seg(p, .012, .085), o2 = o * o; hero.style.opacity = r3(1 - seg(o, .55, 1)); hero.style.visibility = o < 1 ? '' : 'hidden'; hero.style.transform = o ? `translate(${r1((bx - vw / 2) * o2)}px,${r1((Math.min(mouthY, vh) - vh / 2) * o2)}px) scale(${r3(1 - .88 * o2)})` : ''; cue.style.opacity = r3(1 - seg(p, .008, .03));
     const ci = captions.findIndex(([a, b]) => p >= a && p < b); if (ci !== lastCap) { lastCap = ci; if (ci >= 0) { const q = captions[ci]; cap.children[0].textContent = q[2]; cap.children[1].textContent = q[3]; cap.children[2].textContent = q[4] || '';  } }
     if (ci < 0) cap.style.opacity = 0; else { const [a0, b] = captions[ci], a = tall && !ci ? .135 : a0, i = out(seg(p, a, a + .03)), q = seg(p, b - .018, b); cap.style.opacity = r3(i * (1 - q)); cap.style.transform = `translateY(${r1((1 - i) * 46 - q * 30)}px)`; }
-    const shop = p > GROW + .045; end.style.visibility = shop ? 'visible' : 'hidden'; if (shop !== on) { on = shop; end.classList.toggle('on', on); if (window.packPile) packPile.show(on); } if (shop) pops.forEach((e, i) => { const t = seg(p, 1.032 + i * .011, 1.080 + i * .011); e.style.opacity = t >= 1 ? '' : r3(cl(t * 2)); e.style.transform = t >= 1 ? '' : `scale(${r3(mix(e.id ? .5 : .75, 1, back(t)))})`; });
+    const shop = p > GROW + .045; end.style.visibility = shop ? 'visible' : 'hidden'; if (shop !== on) { on = shop; end.classList.toggle('on', on); if (window.packMates) packMates.wake(); } if (shop) pops.forEach((e, i) => { const t = seg(p, 1.032 + i * .011, 1.080 + i * .011); e.style.opacity = t >= 1 ? '' : r3(cl(t * 2)); e.style.transform = t >= 1 ? '' : `scale(${r3(mix(e.id ? .5 : .75, 1, back(t)))})`; });
   }
 
   // fit everything to the screen: the stage first, words in what is left
   function size() {
-    vw = stick.clientWidth; vh = stick.clientHeight; travel = Math.max(1, story.offsetHeight - end.offsetHeight); tall = vw < vh; floor = vh - (tall ? 28 : 34);
+    vw = stick.clientWidth; vh = stick.clientHeight; travel = Math.max(1, story.offsetHeight - stick.offsetHeight); tall = vw < vh; floor = vh - (tall ? 28 : 34);
     aw = tall ? vw : vw * .66; ax = tall ? vw / 2 : vw * .975 - aw / 2; ah = tall ? floor - Math.max(196, vh * .225) : floor - 84;
     BH = tall ? 600 : 700; const need = BH * .56 + 296 + Q.TRAVEL; u = ah / need; BW = tall ? cl(aw / u - 62, 440, 580) : cl(aw / u - 84, 540, 980); u = Math.min(u, aw / (BW + (tall ? 62 : 84))); FEED = tall ? .76 : .68; GS = 1.1 * (BW * BH / (440 * 520)) ** .42;
     const lay = (BH * FL - 40) / 4; ROWS.forEach((row, j) => { const W0 = BW - (j === 3 ? 58 : 40), sum = row.reduce((s, i) => s + WIDE[I[i][0]], 0); let x = -W0 / 2; row.forEach((i, k) => { const g = W0 * WIDE[I[i][0]] / sum; SLOT[i] = { x: x + g / 2, w: g, row: j, lay, tilt: (k + j) % 2 ? 1 : -1 }; E['-b' + i].innerHTML = Q.slab(g + 4, lay + 4, ...Q.TONES[I[i][9]], I[i][0], k + j); x += g; }); });
@@ -185,16 +185,16 @@
   const limit = at => { const p = at * END; return p > S0 - .02 && p < S0 + SL * 2 ? .85 : p > COME && p < GROW + .03 ? .75 : 1.05; };
   let pace = 0; const FOLLOW = 90;
   const step = dt => { const most = limit(now) * 1.25 * vh / travel / 1000 * (window.packScroll && packScroll.trip ? 40 : leaving ? 12 : 1), w = 2 / FOLLOW, e = Math.exp(-w * dt), d = cl(now - goal, -most * FOLLOW, most * FOLLOW), to = now - d, m = (pace + w * d) * dt; pace = (pace - w * m) * e; const n = to + (d + m) * e; if ((goal - now) * (n - goal) > 0) { now = goal; pace = 0; } else now = n; };
-  const tick = t => { let dt = Math.min(500, t - last || 16); last = t; for (; dt > 0 && now !== goal; dt -= 16) step(Math.min(16, dt)); if (Math.abs(goal - now) < .00004) { now = goal; pace = 0; } render(now); raf = now === goal ? 0 : requestAnimationFrame(tick); };
+  const tick = t => { let dt = Math.min(500, t - last || 16); last = t; for (; dt > 0 && now !== goal; dt -= 16) step(Math.min(16, dt)); if (Math.abs(goal - now) < .00004) { now = goal; pace = 0; } render(now); raf = now === goal ? 0 : requestAnimationFrame(tick); if (!raf) arrive(); };
+  // the story has played to its end and the page rests there: the shop comes up by itself, once
+  const arrive = () => { if (now === 1 && !leaving && !fresh && !(window.packScroll && packScroll.trip) && window.packShop) packShop.arrive(); };
   // after a refresh or the back button the browser puts the page back where it was: be there at once instead of playing the story up to it
   let fresh = (performance.getEntriesByType('navigation')[0] || {}).type !== 'navigate'; if (fresh) { const f = () => { fresh = false; }; setTimeout(f, 1500); ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(k => addEventListener(k, f, { once: true, passive: true, capture: true })); }
   const read = () => { const b = story.getBoundingClientRect(); goal = cl(-b.top / travel); if (fresh) { now = goal; pace = 0; } leaving = -b.top > travel + 2; if (b.bottom < 74) { cancelAnimationFrame(raf); raf = 0; pace = 0; if (now !== goal) { now = goal; render(now); } clear(); return; } if (now === goal) render(now); else if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  // a keyboard that shrinks the page, or turning the phone, changes how long the story is. Whatever the visitor was looking at stays put, and the box they are typing in stays in sight
-  // positions come from the layout, because the panel may be in the middle of popping in
-  let spot = { p: 0 }; const topOf = e => { let y = -scrollY; for (; e; e = e.offsetParent) y += e.offsetTop; return y; }, mark = () => { const y = scrollY, o = story.offsetTop + travel; if (y <= o + 2) { spot = { p: Math.min(1, y / o) }; return; } for (const e of [$('faq'), $('tips'), $('panel')]) { const top = topOf(e); if (top < innerHeight * .5 || e.id === 'panel') { spot = { e, top }; return; } } };
-  const hold = () => { const w = vw, h = vh; size(); if (w === vw && h === vh) return; const go = y => scrollTo({ top: y, behavior: 'instant' }), f = document.activeElement;
+  // a keyboard that shrinks the page, or turning the phone, changes how long the story is. Whatever the visitor was looking at stays put (the drawer looks after itself, in shop.js)
+  let spot = { p: 0 }; const topOf = e => { let y = -scrollY; for (; e; e = e.offsetParent) y += e.offsetTop; return y; }, mark = () => { const y = scrollY, o = story.offsetTop + travel; if (y <= o + 2) { spot = { p: Math.min(1, y / o) }; return; } for (const e of [$('faq'), $('tips')]) { const top = topOf(e); if (top < innerHeight * .5 || e.id === 'tips') { spot = { e, top }; return; } } };
+  const hold = () => { const w = vw, h = vh; size(); if (w === vw && h === vh) return; const go = y => scrollTo({ top: y, behavior: 'instant' });
     const o = story.offsetTop + travel; go(spot.e ? scrollY + topOf(spot.e) - spot.top : o * spot.p);
-    if (f && f.matches('#form input,#form textarea')) { if (scrollY < o) go(o); const y = topOf(f), b = y + f.offsetHeight; if (y < 104 || b > innerHeight - 10) go(Math.max(o, scrollY + (y + b) / 2 - (74 + innerHeight) / 2)); }
     mark(); };
   if (still) { root.classList.add('still'); now = goal = 1; size(); addEventListener('resize', hold); addEventListener('scroll', mark, { passive: true }); const s = () => { if (story.getBoundingClientRect().bottom < 74) clear(); else render(1); }; addEventListener('scroll', s, { passive: true }); } else { size(); read(); now = goal; render(now); addEventListener('scroll', () => { mark(); read(); }, { passive: true }); addEventListener('resize', () => { hold(); read(); }); mark(); }
   window.packScene = { limit, get travel() { return travel; }, get at() { return now; }, get settled() { return now === goal; }, render: p => { now = goal = p; render(p); } };

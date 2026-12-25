@@ -6,6 +6,8 @@ Live demo: https://unrealkhattak.github.io/packman/
 
 - Prices, delivery, WhatsApp and where orders go: `js/config.js`
 - The prices in there now are placeholders made up for the demo.
+- The shop is a drawer. Any button with `data-shop` opens it, and so does a link ending in `#order`, for example https://unrealkhattak.github.io/packman/#order
+- The brand colours are the names at the top of `style.css`; the drawings use them too.
 - With `orderEndpoint`, each order arrives as JSON with a `number`. If a customer tries again after a bad connection the same number is sent again, so ignore repeats.
 - The site is in demo mode (`sample: true`): sample orders send nothing. Before opening the shop, set it to `false` and delete the `robots` line in `index.html`.
 

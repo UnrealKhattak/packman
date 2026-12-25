@@ -1,6 +1,5 @@
 {
-  const $ = id => document.getElementById(id), S = window.SHOP, P = window.Packman;
-  $('side').innerHTML = P.pose('side');
+  const $ = id => document.getElementById(id), S = window.SHOP;
   // ---------- shop details ----------
   if (S.deliveryTime) { $('f-time').hidden = false; $('f-time').querySelector('p').textContent = S.deliveryTime; }
   if (S.returns) { $('f-ret').hidden = false; $('f-ret').querySelector('p').textContent = S.returns; }

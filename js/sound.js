@@ -39,7 +39,7 @@
 
   // ---------- one-off sounds ----------
   const CUES = {
-    tap: () => play('pops', .4), order: () => play('pop', .6), back: () => play('pops', .4, { rate: .85 }), type: () => play('pops', .3, { rate: any(.9, 1.2) }), refuse: () => play('knock', .6),
+    tap: () => play('pops', .4), rise: () => play('whoosh', .42, { rate: .9 }), order: () => play('pop', .6), back: () => play('pops', .4, { rate: .85 }), type: () => play('pops', .3, { rate: any(.9, 1.2) }), refuse: () => play('knock', .6),
     // the shop: bags in and out of the stack
     fall: () => play('flick2', .16, { rate: any(.95, 1.15) }), land: (k, i) => k === 'p' ? play('cup', .6) : play('slap' + i % 3, { m: .36, l: .44, x: .56 }[k], { rate: { m: 1.14, l: 1.02, x: .88 }[k] * any(.96, 1.04) }), out: () => play('flick', .5, { rate: any(1, 1.12) }),
     // he eats the order

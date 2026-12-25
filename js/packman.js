@@ -1,19 +1,21 @@
 /* Packman, the hungry suitcase. One drawing, every pose. Works in browsers and Node.
    draw(options) -> SVG group centred on x=0, wheels on y=0, about 340 tall and 320 wide. */
 (function (root) {
-  const C = { green: '#0B4A3A', deep: '#0B3B30', yellow: '#FFC61A', shade: '#EFA900', blue: '#4FA3FF', mint: '#D9F0E3', white: '#FFFFFF' };
+  // on the page he wears the brand colours from style.css
+  const C = typeof document !== 'undefined' ? { green: 'var(--main)', deep: 'var(--deep)', yellow: 'var(--body)', shade: 'var(--shade)', blue: 'var(--blue)', mint: 'var(--light)', white: '#FFFFFF' } : { green: '#0B4A3A', deep: '#0B3B30', yellow: '#FFC61A', shade: '#EFA900', blue: '#4FA3FF', mint: '#D9F0E3', white: '#FFFFFF' };
   const f = n => String(Math.round(n * 10) / 10); let uid = 0;
   const mix = (a, b, t) => a + (b - a) * t;
   function draw(o = {}) {
-    const q = Object.assign({ w: 320, h: 262, open: 0, lid: .46, look: .3, lookY: .15, smile: 1, slide: 1, joy: 0, puff: 0, trim: C.blue, body: C.yellow, shade: C.shade, ink: C.deep, teeth: C.white, eye: C.white, tongue: C.shade, tab: C.blue, flat: 0, wide: 0, gape: 0 }, o);
+    const q = Object.assign({ w: 320, h: 262, open: 0, lid: .46, look: .3, lookY: .15, smile: 1, slide: 1, joy: 0, puff: 0, trim: C.blue, body: C.yellow, shade: C.shade, ink: C.deep, teeth: C.white, eye: C.white, tongue: C.shade, tab: C.blue, flat: 0, wide: 0, gape: 0, turn: 0, bare: 0 }, o);
     const { w, h } = q, B = -16, T = B - h - q.puff * 6, W = w / 2 + q.puff * 13, r = Math.min(58, h * .24) * (1 + q.puff * .5), id = 'pk' + (++uid), p = 0;
     const body = `M${f(-W + r)} ${f(T)}Q0 ${f(T - p * .7)} ${f(W - r)} ${f(T)}Q${f(W)} ${f(T)} ${f(W)} ${f(T + r)}Q${f(W + p)} ${f((T + B) / 2)} ${f(W)} ${f(B - r)}Q${f(W)} ${f(B)} ${f(W - r)} ${f(B)}Q0 ${f(B + p * .25)} ${f(-W + r)} ${f(B)}Q${f(-W)} ${f(B)} ${f(-W)} ${f(B - r)}Q${f(-W - p)} ${f((T + B) / 2)} ${f(-W)} ${f(T + r)}Q${f(-W)} ${f(T)} ${f(-W + r)} ${f(T)}Z`;
     const hh = 58 * Math.min(1, h / 200);
-    let s = `<path d="M-54 ${f(T + 14)}V${f(T - hh + 26)}Q-54 ${f(T - hh)} -28 ${f(T - hh)}H28Q54 ${f(T - hh)} 54 ${f(T - hh + 26)}V${f(T + 14)}" fill="none" stroke="${q.trim}" stroke-width="22"/>` +
+    // turn moves his face to one side, so he can shake his head; bare draws the face alone
+    let s = q.bare ? '' : `<path d="M-54 ${f(T + 14)}V${f(T - hh + 26)}Q-54 ${f(T - hh)} -28 ${f(T - hh)}H28Q54 ${f(T - hh)} 54 ${f(T - hh + 26)}V${f(T + 14)}" fill="none" stroke="${q.trim}" stroke-width="22"/>` +
       [-1, 1].map(d => `<rect x="${f(d * W * .57 - 22)}" y="${f(B - 16)}" width="44" height="32" rx="13" fill="${q.trim}"/>`).join('') + `<path d="${body}" fill="${q.body}"/>`;
-    if (!q.flat) s += `<clipPath id="${id}b"><path d="${body}"/></clipPath><path clip-path="url(#${id}b)" d="M${f(W * .6)} ${f(T - 20)}H${f(W + 30)}V${f(B + 10)}H${f(W * .6)}Q${f(W * .82)} ${f(mix(T, B, .72))} ${f(W * .82)} ${f(mix(T, B, .5))}T${f(W * .6)} ${f(T - 20)}Z" fill="${q.shade}"/>`;
+    if (!q.flat && !q.bare) s += `<clipPath id="${id}b"><path d="${body}"/></clipPath><path clip-path="url(#${id}b)" d="M${f(W * .6)} ${f(T - 20)}H${f(W + 30)}V${f(B + 10)}H${f(W * .6)}Q${f(W * .82)} ${f(mix(T, B, .72))} ${f(W * .82)} ${f(mix(T, B, .5))}T${f(W * .6)} ${f(T - 20)}Z" fill="${q.shade}"/>`;
     // eyes
-    const er = Math.min(43, h * .165), ey = mix(T, B, .355 - q.open * .055), ex = -4;
+    const er = Math.min(43, h * .165), ey = mix(T, B, .355 - q.open * .055), ex = -4 + q.turn * 38;
     [-1, 1].forEach((d, i) => {
       const x = ex + d * (er + 5);
       if (q.joy) { s += `<path d="M${f(x - er * .72)} ${f(ey + er * .3)}Q${f(x)} ${f(ey - er * .95)} ${f(x + er * .72)} ${f(ey + er * .3)}" fill="none" stroke="${q.ink}" stroke-width="17" stroke-linecap="round"/>`; return; }
@@ -22,7 +24,7 @@
     });
     if (q.mouth === 0) return `<g>${s}</g>`;
     // mouth
-    const mw = W * mix(.64, .91, q.wide), my = mix(T, B, .635 - q.open * .025), mx = -4;
+    const mw = W * mix(.64, .91, q.wide), my = mix(T, B, .635 - q.open * .025), mx = -4 + q.turn * 30;
     if (q.open > .03) {
       const d = q.open * h * .32, t = Math.min(16, d * .5), n = 9, tw = mw * 2 / n;
       const mouth = `M${f(mx - mw)} ${f(my)}H${f(mx + mw)}Q${f(mx + mw * .98)} ${f(my + d)} ${f(mx)} ${f(my + d)}T${f(mx - mw)} ${f(my)}Z`;

@@ -1,20 +1,21 @@
 /* Scrolling sets a speed, not a position. The wheel, a finger or the arrow keys push the page; it builds up, coasts and eases to a stop.
    Inside the story there is a top speed (packScene.limit), so however hard someone scrolls every scene plays through in order.
-   The page comes to rest on the shop: what is left of that scroll is dropped. After .6 seconds a new one, or pushing on for a second, moves past it.
-   The scroll bar, Home and End stay native, and so does touch below the story. Off when the visitor asks for less motion. */
+   The page comes to rest at the end of the story: what is left of that scroll is dropped. After .6 seconds a new one, or pushing on for a second, moves past it.
+   The scroll bar, Home and End stay native, and so does touch below the story. Off when the visitor asks for less motion, and while the shop drawer is open. */
 {
   const root = document.scrollingElement, story = document.getElementById('top'), still = matchMedia('(prefers-reduced-motion:reduce)'), cl = (x, a, b) => Math.max(a, Math.min(b, x));
   const RAMP = .11, COAST = .45, SWIPE = .8, BELOW = 4.5; // seconds to pick up speed, seconds to lose it (wheel, finger), top speed below the story in screens a second
   let pos = 0, speed = 0, push = 0, coast = COAST, raf = 0, last = 0, trip = null, wrote = 0, hand = null, rest = -1e4, pushed = -1e4, tick = 0, jam = 0, kept = 0;
+  const shop = () => document.documentElement.classList.contains('shopping');
   const end = () => root.scrollHeight - innerHeight, out = () => story.offsetTop + packScene.travel, put = y => { pos = y; scrollTo({ top: y, behavior: 'instant' }); wrote = root.scrollTop; };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; speed = push = 0; trip = null; };
   // top speed here, in pixels a second; it opens up over the first half screen after the story
   const most = () => { const o = out(), a = cl((pos - o) / (innerHeight * .5), 0, 1), s = packScene.limit(cl(pos / o, 0, 1)); return (s + (BELOW - s) * a * a * (3 - 2 * a)) * innerHeight * (pos < o ? cl(.35 + (o - pos) / (innerHeight * .4), .35, 1) : 1); };
-  // around the landing on the shop: note how long the device freezes, so a freeze is not taken for the visitor pausing
+  // around the landing at the end of the story: note how long the device freezes, so a freeze is not taken for the visitor pausing
   const watch = () => { const now = performance.now(); jam = Math.max(jam, now - tick); tick = now; if (now - rest < 4000) requestAnimationFrame(watch); };
   const frame = t => {
     // something else moved the page (scroll bar, focus, find in page): let it
-    if (Math.abs(root.scrollTop - wrote) > 3) return stop();
+    if (Math.abs(root.scrollTop - wrote) > 3 || shop()) return stop();
     const now = performance.now(); jam = Math.max(now - tick, jam * .8); tick = now;
     const dt = cl(t - last, 1, 50) / 1000; last = t; // a slow frame waits, it never skips ahead
     if (trip) { // a menu link: ease in, ease out
@@ -33,7 +34,7 @@
     if (px > 0 && (now - rest < 600 || (now - rest < 4000 && gap < 200 && (kept += cl(since, 0, 120)) < 1000))) { jam = 0; return; } rest = -1e4; if (trip) stop(); if (!raf) { pos = root.scrollTop; if (px > 0 ? pos >= end() - .5 : pos <= 0) return; } coast = c; if (push * px < 0) push = 0; push += px * 1.15 / c; const m = most(); push = cl(push, -m, m); go(); };
   const inner = (e, dy) => { for (let n = e.target; n && n !== document.body && n !== root; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY) && (dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0)) return true; return false; };
   addEventListener('wheel', e => {
-    if (still.matches || e.ctrlKey || e.shiftKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+    if (still.matches || shop() || e.ctrlKey || e.shiftKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
     const dy = e.deltaY * [1, 34, innerHeight * .9][e.deltaMode]; if (inner(e, dy)) return;
     e.preventDefault(); shove(dy, COAST, e.timeStamp);
   }, { passive: false });
@@ -44,9 +45,9 @@
   const grip = () => { const y = root.scrollTop, on = !still.matches && !zoomed(), a = !on ? '' : 'pinch-zoom', set = (e, v) => { if (e.dataset.grip === v) return; e.dataset.grip = v; e.style.touchAction = v.replace('pan-up ', ''); if (/pan-up/.test(v)) e.style.touchAction = v; }; set(story, on && y <= 0 ? 'pan-up ' + a : a); set(head, y < out() - 1 ? a : ''); };
   grip(); addEventListener('scroll', grip, { passive: true }); addEventListener('resize', grip); still.addEventListener('change', grip); if (window.visualViewport) visualViewport.addEventListener('resize', grip);
   [story, head].forEach(el => {
-    el.addEventListener('touchstart', e => { hand = !still.matches && !zoomed() && e.touches.length === 1 && (el === story || root.scrollTop < out() - 1) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now(), on: false } : null; }, { passive: true });
+    el.addEventListener('touchstart', e => { hand = !still.matches && !shop() && !zoomed() && e.touches.length === 1 && (el === story || root.scrollTop < out() - 1) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now(), on: false } : null; }, { passive: true });
     el.addEventListener('touchmove', e => {
-      if (!hand) return; if (e.touches.length > 1) { hand = null; return; }
+      if (!hand) return; if (e.touches.length > 1 || shop()) { hand = null; return; }
       const f = e.touches[0], dy = hand.y - f.clientY; if (!hand.on) { if (Math.abs(f.clientX - hand.x) > Math.abs(dy) || (dy < 0 && root.scrollTop <= 0)) { hand = null; return; } if (!dy) return; hand.on = true; }
       if (e.cancelable) e.preventDefault(); hand.y = f.clientY; if (Math.abs(dy) > .5) { hand.t = performance.now(); shove(dy * 2.1, SWIPE, e.timeStamp); }
     }, { passive: false });
@@ -54,6 +55,7 @@
   });
   // arrow and page keys inside the story
   addEventListener('keydown', e => {
+    if (shop()) return;
     const n = innerHeight * .8, dy = { ArrowDown: 90, ArrowUp: -90, PageDown: n, PageUp: -n, ' ': e.shiftKey ? -n : n }[e.key];
     if (dy && !still.matches && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && root.scrollTop < out() - 1 && !e.target.closest('input,textarea,select,button,summary,[contenteditable]')) { e.preventDefault(); shove(dy, COAST, e.timeStamp); } else if (raf && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) stop();
   });
