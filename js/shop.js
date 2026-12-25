@@ -68,13 +68,12 @@
   const form = $('form'), status = $('status'), phone = v => { let d = v.replace(/[\u06F0-\u06F9\u0660-\u0669]/g, c => c.charCodeAt(0) & 15).replace(/\D/g, ''); if (d.startsWith('0092')) d = d.slice(4); else if (d.startsWith('92') && d.length === 12) d = d.slice(2); if (d.length === 10 && d[0] === '3') d = '0' + d; return /^03\d{9}$/.test(d) ? d : ''; };
   // what the receipt lists: whole sets at the set price, then every extra on its own line
   const BAG = { m: ['Medium bag', '70 × 50 cm'], l: ['Large bag', '80 × 60 cm'], x: ['Extra large bag', '100 × 80 cm'], p: ['Hand pump', ''] };
-  const bill = () => { const one = S.prices || {}, s = has(S.price) ? sets() : 0, out = s ? [[s, 'Packman set', `${s > 1 ? 'Each has ' : ''}${Object.keys(SET).map(k => `${SET[k]} ${NAME[k][0]}`).join(', ')}`, s * S.price]] : []; Object.keys(SET).forEach(k => { const c = n[k] - s * SET[k], p = one[KEY[k]]; if (c) out.push([c, BAG[k][0], [BAG[k][1], c > 1 && has(p) && rs(p) + ' each'].filter(Boolean).join(', '), has(p) ? c * p : null]); }); return out; };
+  const bill = () => { const one = S.prices || {}, s = has(S.price) ? sets() : 0, out = s ? [[s, 'Packman set', s * S.price]] : []; Object.keys(SET).forEach(k => { const c = n[k] - s * SET[k], p = one[KEY[k]]; if (c) out.push([c, BAG[k][0], has(p) ? c * p : null]); }); return out; };
   const put = (id, list) => $(id).replaceChildren(...list.map(([a, b, c]) => { const w = document.createElement('div'); if (c) w.className = c; [['dt', a], ['dd', b]].forEach(([q, v]) => { const e = document.createElement(q); e.textContent = v; w.append(e); }); return w; }));
   const receipt = (o, tag) => {
-    $('done-tag').textContent = tag; $('done-nr').textContent = o.number; $('done-when').textContent = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
-    $('done-items').replaceChildren(...bill().map(([c, name, sub, sum]) => { const r = document.createElement('tr'), [a, b, d] = [0, 1, 2].map(() => r.appendChild(document.createElement('td'))); a.textContent = c; b.textContent = name; if (sub) { const q = document.createElement('small'); q.textContent = sub; b.append(q); } d.textContent = sum === null ? 'To confirm' : rs(sum); return r; }));
-    const p = price(), s = sets(); put('done-sum', [['Subtotal', p === null ? 'To confirm' : rs(p)], ['Delivery', has(S.delivery) ? (S.delivery ? rs(S.delivery) : 'Free') : 'To confirm'], ['Cash on delivery', o.total === null ? 'To confirm' : rs(o.total), 'all'], ...(s && saved > 0 && p !== null ? [['You saved with the set', rs(s * saved), 'less']] : [])]);
-    put('done-to', [['Name', o.name], ['Mobile', nice(o.phone)], ['Address', o.address], ['City', o.city], ...(o.note ? [['Note', o.note]] : [])]);
+    const money = v => v === null ? 'To confirm' : rs(v); $('done-tag').textContent = tag; $('done-nr').textContent = o.number; $('done-when').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    put('done-items', [...bill().map(([c, name, sum]) => [`${c} × ${name}`, money(sum)]), ['Delivery', has(S.delivery) ? (S.delivery ? rs(S.delivery) : 'Free') : 'To confirm']]);
+    put('done-sum', [['Cash on delivery', money(o.total)]]); $('done-to').textContent = [o.name, o.address, o.city].join('\n');
   };
   const nice = d => d.slice(0, 4) + ' ' + d.slice(4);
   const rules = { name: v => v.length < 3 && 'Enter your full name.', phone: v => !phone(v) && 'Enter an 11-digit mobile number that starts with 03.', address: v => v.length < 10 && 'Add the house, street and area so the rider can find you.', city: v => v.length < 2 && 'Enter your city.' };
@@ -93,19 +92,19 @@
   form.onsubmit = async ev => {
     ev.preventDefault(); const demo = trial || (S.sample && !S.orderEndpoint && !S.whatsapp); trial = false; status.textContent = ''; const bad = Object.keys(rules).filter(k => !check(k)); if (bad.length) { hum('refuse'); return $(bad[0]).focus(); }
     const p = price(), wa = $('done-wa'), o = { number: number(), items: Object.fromEntries(Object.keys(n).map(k => [KEY[k], n[k]])), name: $('name').value.trim(), phone: phone($('phone').value), city: $('city').value.trim(), address: $('address').value.trim(), note: $('note').value.trim(), payment: 'Cash on delivery', total: p !== null && has(S.delivery) ? p + S.delivery : null }; let said, title = 'Sab kha gaya.', open2 = '', tag = 'Order placed'; wa.hidden = true;
-    if (demo) { said = `We’ll call ${nice(o.phone).replace(' ', '\u00a0')} to confirm before it ships.`; tag = 'Sample order'; }
+    if (demo) { said = `We’ll call ${nice(o.phone).replace(' ', '\u00a0')} to confirm.`; tag = 'Sample order'; }
     else if (S.orderEndpoint) {
       busy('Sending…'); pile.hungry(true);
       let r = null, late; try { r = await Promise.race([fetch(S.orderEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }), new Promise((_, no) => { late = setTimeout(no, WAIT); })]); } catch {} clearTimeout(late);
       if (!r || !r.ok) { busy(); pile.hungry(false); hum('refuse'); status.textContent = r ? 'That didn’t go through, so nothing was ordered. Please try again.' : 'We couldn’t confirm that your order arrived. Check your connection and press Place order again. We call before anything ships.'; return; }
-      said = `We’ll call ${nice(o.phone).replace(' ', '\u00a0')} to confirm before it ships.`; if (S.whatsapp) { open2 = waLink(`About Packman order ${o.number}: `); wa.textContent = 'Ask us on WhatsApp'; }
+      said = `We’ll call ${nice(o.phone).replace(' ', '\u00a0')} to confirm.`; if (S.whatsapp) { open2 = waLink(`About Packman order ${o.number}: `); wa.textContent = 'Ask us on WhatsApp'; }
     } else if (S.whatsapp) {
       const t = `New Packman order ${o.number}\n${list()}\nName: ${o.name}\nPhone: ${o.phone}\nCity: ${o.city}\nAddress: ${o.address}${o.note ? '\nNote: ' + o.note : ''}${o.total !== null ? '\nTotal with delivery: ' + rs(o.total) : ''}\nCash on delivery`;
-      open2 = waLink(t); open(open2, '_blank', 'noopener'); title = 'Bas ek step baaki.'; tag = 'Not sent yet'; said = 'Press send in WhatsApp to place your order. If it didn’t open, use the button below.'; wa.textContent = 'Open WhatsApp';
-    } else { said = 'Online ordering isn’t switched on yet, so this order was not sent.'; tag = 'Not sent'; title = 'Abhi nahi.'; }
+      open2 = waLink(t); open(open2, '_blank', 'noopener'); title = 'Bas ek step baaki.'; tag = 'Not sent yet'; said = 'Press send in WhatsApp to place your order.'; wa.textContent = 'Open WhatsApp';
+    } else { said = 'This order was not sent. Online ordering isn’t on yet.'; tag = 'Not sent'; title = 'Abhi nahi.'; }
     // Packman eats what was ordered, then the panel says what happened
     busy('Packing…'); cheer('Mera!'); lift(); await pile.chomp(); pile.hungry(false); busy(); $('done-h').textContent = title; if (open2) { wa.href = open2; wa.hidden = false; }
-    receipt(o, tag); $('done-t').textContent = said; $('done-n').hidden = !demo;
+    receipt(o, tag); $('done-t').textContent = said;
     // a WhatsApp order isn't placed until they press send there, so nothing they typed is thrown away yet
     placed = title === 'Sab kha gaya.'; if (placed) { form.reset(); drop(); } history.replaceState({ part: 'done', d: depth() }, ''); ref = ''; part('done', 'done-h'); setTimeout(() => hum('done'), 260);
   };
